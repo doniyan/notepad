@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notepad Pribadi</title>
+
+  <!-- Google Fonts: Literata (serif elegan) + JetBrains Mono (monospace) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ============================================================
+       SIDEBAR KIRI — Daftar Catatan
+  ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Header sidebar -->
+    <div class="sidebar-header">
+      <div class="app-brand">
+        <span class="brand-glyph">✦</span>
+        <span class="brand-name">Catatan</span>
+      </div>
+      <!-- Tombol toggle dark mode -->
+      <button class="icon-btn" id="btnTheme" title="Ganti tema" onclick="toggleTheme()">
+        <span id="themeIcon">◑</span>
+      </button>
+    </div>
+
+    <!-- Tombol buat catatan baru -->
+    <button class="btn-new" id="btnNew" onclick="buatCatatanBaru()">
+      <span>＋</span> Catatan Baru
+    </button>
+
+    <!-- Kotak pencarian -->
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="inputCari" class="search-input" placeholder="Cari catatan..." oninput="cariCatatan()" />
+      <!-- Tombol hapus teks pencarian -->
+      <button class="search-clear hidden" id="btnClearSearch" onclick="bersihkanCarian()">✕</button>
+    </div>
+
+    <!-- Daftar catatan -->
+    <div class="notes-list" id="notesList">
+      <!-- Diisi oleh JavaScript -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">📝</div>
+        <p>Belum ada catatan</p>
+        <small>Klik "Catatan Baru" untuk mulai</small>
+      </div>
+    </div>
+
+    <!-- Footer sidebar: info status sync -->
+    <div class="sidebar-footer">
+      <span class="sync-status" id="syncStatus">
+        <span class="sync-dot"></span>
+        <span id="syncText">Siap</span>
+      </span>
+      <span class="notes-count" id="notesCount">0 catatan</span>
+    </div>
+  </aside>
+
+  <!-- Tombol toggle sidebar (mobile) -->
+  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+    <span id="toggleIcon">☰</span>
+  </button>
+
+  <!-- ============================================================
+       AREA UTAMA — Editor Catatan
+  ============================================================ -->
+  <main class="editor-area" id="editorArea">
+
+    <!-- Toolbar editor (muncul saat ada catatan terbuka) -->
+    <div class="editor-toolbar" id="editorToolbar">
+      <div class="toolbar-left">
+        <!-- Tanggal dibuat & diupdate -->
+        <span class="meta-text" id="metaDibuat">—</span>
+        <span class="meta-sep">·</span>
+        <span class="meta-text" id="metaUpdate">—</span>
+      </div>
+      <div class="toolbar-right">
+        <!-- Indikator autosave -->
+        <span class="autosave-indicator" id="autosaveIndicator"></span>
+        <!-- Tombol hapus catatan -->
+        <button class="btn-danger" id="btnHapus" onclick="konfirmasiHapus()" title="Hapus catatan">
+          ⌫ Hapus
+        </button>
+      </div>
+    </div>
+
+    <!-- Input judul catatan -->
+    <input type="text" id="inputJudul" class="editor-title" placeholder="Judul catatan..." oninput="onEditorChange()"
+      maxlength="200" />
+
+    <!-- Area tulis isi catatan -->
+    <textarea id="inputIsi" class="editor-body" placeholder="Mulai menulis di sini...
+
+Tekan Tab untuk indentasi, Ctrl+S untuk simpan manual." oninput="onEditorChange()"
+      onkeydown="handleKeydown(event)"></textarea>
+
+    <!-- Tampilan welcome saat belum ada catatan dipilih -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-content">
+        <div class="welcome-glyph">✦</div>
+        <h2 class="welcome-title">Ruang Tulis Pribadimu</h2>
+        <p class="welcome-sub">Pilih catatan dari daftar di kiri,<br>atau buat catatan baru untuk memulai.</p>
+        <button class="btn-welcome" onclick="buatCatatanBaru()">
+          Buat Catatan Pertama
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ============================================================
+       MODAL KONFIRMASI HAPUS
+  ============================================================ -->
+  <div class="modal-overlay hidden" id="modalHapus">
+    <div class="modal-box">
+      <div class="modal-icon">⚠</div>
+      <h3 class="modal-title">Hapus Catatan?</h3>
+      <p class="modal-body">Catatan "<strong id="modalNamaCatatan"></strong>" akan dihapus permanen dan tidak bisa
+        dikembalikan.</p>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" onclick="tutupModal()">Batal</button>
+        <button class="btn-modal-confirm" onclick="hapusCatatan()">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOAST NOTIFIKASI
+  ============================================================ -->
+  <div class="toast hidden" id="toast">
+    <span class="toast-icon" id="toastIcon">✓</span>
+    <span id="toastMsg">Tersimpan</span>
+  </div>
+
+  <!-- Overlay penutup sidebar (mobile) -->
+  <div class="sidebar-overlay hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
