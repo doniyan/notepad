@@ -46,8 +46,93 @@ const AUTOSAVE_DELAY = 2000;   // Delay autosave dalam milidetik (2 detik)
  */
 document.addEventListener('DOMContentLoaded', () => {
   muatTema();
-  muatSemuaCatatan();
+
+  // Cek apakah sudah login di sesi ini
+  if (sessionStorage.getItem('notepad-auth') === 'true') {
+    sembunyikanLoginScreen();
+    muatSemuaCatatan();
+  } else {
+    tampilkanLoginScreen();
+  }
+
+  // Tekan Enter di input PIN = langsung login
+  document.getElementById('inputPin').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') prosesLogin();
+  });
 });
+
+
+// ============================================================
+// 3b. SISTEM LOGIN
+// ============================================================
+
+/**
+ * PIN yang benar. Ganti nilai ini sesuai keinginan.
+ */
+const CORRECT_PIN = '1234';
+
+/**
+ * Tampilkan layar login.
+ */
+function tampilkanLoginScreen() {
+  const screen = document.getElementById('loginScreen');
+  screen.classList.remove('hidden');
+  setTimeout(() => document.getElementById('inputPin').focus(), 100);
+}
+
+/**
+ * Sembunyikan layar login (tampilkan app utama).
+ */
+function sembunyikanLoginScreen() {
+  const screen = document.getElementById('loginScreen');
+  screen.classList.add('hidden');
+}
+
+/**
+ * Proses input PIN dari pengguna.
+ * Jika benar: masuk ke app. Jika salah: tampilkan error + animasi shake.
+ */
+function prosesLogin() {
+  const inputEl = document.getElementById('inputPin');
+  const errorEl = document.getElementById('loginError');
+  const pin = inputEl.value.trim();
+
+  if (pin === CORRECT_PIN) {
+    // Simpan status login di sessionStorage (hilang saat tab ditutup)
+    sessionStorage.setItem('notepad-auth', 'true');
+
+    // Animasi keluar login screen
+    const screen = document.getElementById('loginScreen');
+    screen.style.transition = 'opacity 0.3s ease';
+    screen.style.opacity = '0';
+
+    setTimeout(() => {
+      sembunyikanLoginScreen();
+      screen.style.opacity = '';
+      screen.style.transition = '';
+      muatSemuaCatatan();
+    }, 300);
+
+  } else {
+    // Tampilkan pesan error
+    errorEl.classList.remove('hidden');
+
+    // Animasi shake pada input
+    inputEl.classList.remove('shake');
+    void inputEl.offsetWidth; // Trigger reflow
+    inputEl.classList.add('shake');
+
+    // Kosongkan dan fokus ulang
+    inputEl.value = '';
+    inputEl.focus();
+
+    // Sembunyikan error setelah 3 detik
+    clearTimeout(window._loginErrorTimer);
+    window._loginErrorTimer = setTimeout(() => {
+      errorEl.classList.add('hidden');
+    }, 3000);
+  }
+}
 
 
 // ============================================================
