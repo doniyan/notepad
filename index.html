@@ -4,13 +4,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notepad Pribadi</title>
+  <meta name="description" content="Notepad pribadi — tulis, simpan, dan kelola catatan harianmu." />
+  <title>Catatan Pribadi</title>
+
+  <!-- Favicon inline -->
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
 
   <!-- Google Fonts: Literata (serif elegan) + JetBrains Mono (monospace) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;0,7..72,500;1,7..72,300;1,7..72,400&family=JetBrains+Mono:wght@300;400;500&display=swap"
     rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
@@ -19,99 +24,138 @@
 <body>
 
   <!-- ============================================================
+       LAYAR LOGIN
+  ============================================================ -->
+  <div id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-label="Login">
+    <div class="login-box">
+      <div class="login-glyph" aria-hidden="true">✦</div>
+      <h1 class="login-title">Catatan Pribadi</h1>
+      <p class="login-desc">Masukkan PIN untuk mengakses catatanmu.</p>
+
+      <div class="pin-input-group">
+        <input type="password" id="inputPin" maxlength="6" placeholder="● ● ● ●" autocomplete="off" inputmode="numeric"
+          aria-label="Masukkan PIN" aria-describedby="loginError" />
+        <button id="btnLogin" onclick="prosesLogin()" aria-label="Masuk">
+          Masuk
+        </button>
+      </div>
+
+      <p id="loginError" class="login-error hidden" role="alert" aria-live="assertive">
+        <span aria-hidden="true">✕</span> PIN salah, silakan coba lagi.
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       OVERLAY SIDEBAR (mobile)
+  ============================================================ -->
+  <div class="sidebar-overlay hidden" id="sidebarOverlay" onclick="closeSidebar()" aria-hidden="true"></div>
+
+  <!-- Tombol toggle sidebar (mobile) -->
+  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Buka menu"
+    aria-expanded="false" aria-controls="sidebar">
+    <span id="toggleIcon" aria-hidden="true">☰</span>
+  </button>
+
+
+  <!-- ============================================================
        SIDEBAR KIRI — Daftar Catatan
   ============================================================ -->
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Daftar catatan">
 
     <!-- Header sidebar -->
     <div class="sidebar-header">
-      <div class="app-brand">
-        <span class="brand-glyph">✦</span>
+      <div class="app-brand" aria-label="Catatan Pribadi">
+        <span class="brand-glyph" aria-hidden="true">✦</span>
         <span class="brand-name">Catatan</span>
       </div>
-      <!-- Tombol toggle dark mode -->
-      <button class="icon-btn" id="btnTheme" title="Ganti tema" onclick="toggleTheme()">
-        <span id="themeIcon">◑</span>
+
+      <!-- Tombol toggle dark/light mode -->
+      <button class="icon-btn" id="btnTheme" title="Ganti tema" onclick="toggleTheme()" aria-label="Ganti tema">
+        <span id="themeIcon" aria-hidden="true">◑</span>
       </button>
     </div>
 
     <!-- Tombol buat catatan baru -->
-    <button class="btn-new" id="btnNew" onclick="buatCatatanBaru()">
-      <span>＋</span> Catatan Baru
+    <button class="btn-new" id="btnNew" onclick="buatCatatanBaru()" aria-label="Buat catatan baru">
+      <span aria-hidden="true">＋</span>
+      Catatan Baru
     </button>
 
     <!-- Kotak pencarian -->
-    <div class="search-box">
-      <span class="search-icon">⌕</span>
-      <input type="text" id="inputCari" class="search-input" placeholder="Cari catatan..." oninput="cariCatatan()" />
-      <!-- Tombol hapus teks pencarian -->
-      <button class="search-clear hidden" id="btnClearSearch" onclick="bersihkanCarian()">✕</button>
+    <div class="search-box" role="search">
+      <label for="inputCari" class="sr-only">Cari catatan</label>
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input type="search" id="inputCari" class="search-input" placeholder="Cari catatan..." oninput="cariCatatan()"
+        autocomplete="off" spellcheck="false" aria-controls="notesList" aria-label="Cari catatan" />
+      <button class="search-clear hidden" id="btnClearSearch" onclick="bersihkanCarian()" aria-label="Hapus pencarian">
+        <span aria-hidden="true">✕</span>
+      </button>
     </div>
 
     <!-- Daftar catatan -->
-    <div class="notes-list" id="notesList">
-      <!-- Diisi oleh JavaScript -->
-      <div class="empty-state" id="emptyState">
-        <div class="empty-icon">📝</div>
+    <div class="notes-list" id="notesList" role="list" aria-label="Daftar catatan">
+      <div class="empty-state" id="emptyState" aria-live="polite">
+        <div class="empty-icon" aria-hidden="true">📝</div>
         <p>Belum ada catatan</p>
         <small>Klik "Catatan Baru" untuk mulai</small>
       </div>
     </div>
 
-    <!-- Footer sidebar: info status sync -->
+    <!-- Footer sidebar -->
     <div class="sidebar-footer">
-      <span class="sync-status" id="syncStatus">
-        <span class="sync-dot"></span>
+      <span class="sync-status" id="syncStatus" aria-live="polite" aria-label="Status sinkronisasi">
+        <span class="sync-dot" aria-hidden="true"></span>
         <span id="syncText">Siap</span>
       </span>
-      <span class="notes-count" id="notesCount">0 catatan</span>
+      <span class="notes-count" id="notesCount" aria-live="polite">0 catatan</span>
     </div>
+
   </aside>
 
-  <!-- Tombol toggle sidebar (mobile) -->
-  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
-    <span id="toggleIcon">☰</span>
-  </button>
 
   <!-- ============================================================
        AREA UTAMA — Editor Catatan
   ============================================================ -->
   <main class="editor-area" id="editorArea">
 
-    <!-- Toolbar editor (muncul saat ada catatan terbuka) -->
-    <div class="editor-toolbar" id="editorToolbar">
+    <!-- Toolbar editor -->
+    <div class="editor-toolbar" id="editorToolbar" role="toolbar" aria-label="Toolbar editor">
       <div class="toolbar-left">
-        <!-- Tanggal dibuat & diupdate -->
-        <span class="meta-text" id="metaDibuat">—</span>
-        <span class="meta-sep">·</span>
-        <span class="meta-text" id="metaUpdate">—</span>
+        <time class="meta-text" id="metaDibuat" aria-label="Tanggal dibuat">—</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <time class="meta-text" id="metaUpdate" aria-label="Terakhir diedit">—</time>
       </div>
       <div class="toolbar-right">
-        <!-- Indikator autosave -->
-        <span class="autosave-indicator" id="autosaveIndicator"></span>
-        <!-- Tombol hapus catatan -->
-        <button class="btn-danger" id="btnHapus" onclick="konfirmasiHapus()" title="Hapus catatan">
-          ⌫ Hapus
+        <span class="autosave-indicator" id="autosaveIndicator" aria-live="polite" aria-label="Status simpan"></span>
+        <button class="btn-danger" id="btnHapus" onclick="konfirmasiHapus()" title="Hapus catatan"
+          aria-label="Hapus catatan ini">
+          <span aria-hidden="true">⌫</span> Hapus
         </button>
       </div>
     </div>
 
     <!-- Input judul catatan -->
+    <label for="inputJudul" class="sr-only">Judul catatan</label>
     <input type="text" id="inputJudul" class="editor-title" placeholder="Judul catatan..." oninput="onEditorChange()"
-      maxlength="200" />
+      maxlength="200" spellcheck="true" autocomplete="off" />
 
     <!-- Area tulis isi catatan -->
-    <textarea id="inputIsi" class="editor-body" placeholder="Mulai menulis di sini...
+    <label for="inputIsi" class="sr-only">Isi catatan</label>
+    <textarea id="inputIsi" class="editor-body"
+      placeholder="Mulai menulis di sini…&#10;&#10;Tekan Tab untuk indentasi, Ctrl+S untuk simpan manual."
+      oninput="onEditorChange()" onkeydown="handleKeydown(event)" spellcheck="true" aria-multiline="true"></textarea>
 
-Tekan Tab untuk indentasi, Ctrl+S untuk simpan manual." oninput="onEditorChange()"
-      onkeydown="handleKeydown(event)"></textarea>
-
-    <!-- Tampilan welcome saat belum ada catatan dipilih -->
-    <div class="welcome-screen" id="welcomeScreen">
+    <!-- Welcome screen (saat belum ada catatan dipilih) -->
+    <div class="welcome-screen" id="welcomeScreen" aria-hidden="false">
       <div class="welcome-content">
-        <div class="welcome-glyph">✦</div>
+        <div class="welcome-glyph" aria-hidden="true">✦</div>
         <h2 class="welcome-title">Ruang Tulis Pribadimu</h2>
-        <p class="welcome-sub">Pilih catatan dari daftar di kiri,<br>atau buat catatan baru untuk memulai.</p>
+        <p class="welcome-sub">
+          Pilih catatan dari daftar di kiri,<br />
+          atau buat catatan baru untuk memulai.
+        </p>
         <button class="btn-welcome" onclick="buatCatatanBaru()">
           Buat Catatan Pertama
         </button>
@@ -120,32 +164,50 @@ Tekan Tab untuk indentasi, Ctrl+S untuk simpan manual." oninput="onEditorChange(
 
   </main>
 
+
   <!-- ============================================================
        MODAL KONFIRMASI HAPUS
   ============================================================ -->
-  <div class="modal-overlay hidden" id="modalHapus">
+  <div class="modal-overlay hidden" id="modalHapus" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
+    aria-describedby="modalDesc">
     <div class="modal-box">
-      <div class="modal-icon">⚠</div>
-      <h3 class="modal-title">Hapus Catatan?</h3>
-      <p class="modal-body">Catatan "<strong id="modalNamaCatatan"></strong>" akan dihapus permanen dan tidak bisa
-        dikembalikan.</p>
+      <div class="modal-icon" aria-hidden="true">⚠</div>
+      <h3 class="modal-title" id="modalTitle">Hapus Catatan?</h3>
+      <p class="modal-body" id="modalDesc">
+        Catatan "<strong id="modalNamaCatatan"></strong>" akan dihapus
+        permanen dan tidak bisa dikembalikan.
+      </p>
       <div class="modal-actions">
-        <button class="btn-modal-cancel" onclick="tutupModal()">Batal</button>
-        <button class="btn-modal-confirm" onclick="hapusCatatan()">Ya, Hapus</button>
+        <button class="btn-modal-cancel" onclick="tutupModal()" aria-label="Batal, jangan hapus">Batal</button>
+        <button class="btn-modal-confirm" onclick="hapusCatatan()" aria-label="Ya, hapus catatan ini">Ya, Hapus</button>
       </div>
     </div>
   </div>
 
+
   <!-- ============================================================
        TOAST NOTIFIKASI
   ============================================================ -->
-  <div class="toast hidden" id="toast">
-    <span class="toast-icon" id="toastIcon">✓</span>
+  <div class="toast hidden" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-icon" id="toastIcon" aria-hidden="true">✓</span>
     <span id="toastMsg">Tersimpan</span>
   </div>
 
-  <!-- Overlay penutup sidebar (mobile) -->
-  <div class="sidebar-overlay hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Screen-reader only utility class helper -->
+  <style>
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0
+    }
+  </style>
 
   <script src="script.js"></script>
 </body>
